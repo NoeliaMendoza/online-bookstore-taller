@@ -15,7 +15,25 @@ builder.Services.AddScoped<ICatalogoLibros, CatalogoLibrosPostgres>();
 builder.Services.AddScoped<IEdicionLibros, CatalogoLibrosPostgres>();
 builder.Services.AddScoped<ClientesPostgres>();
 builder.Services.AddScoped<PedidosPostgres>();
-builder.Services.AddScoped<ICompraService, CompraPostgres>();
+builder.Services.AddScoped<ICompraTransaccional, CompraPostgres>();
+builder.Services.AddScoped<IObservadorCompra, AuditoriaCompra>();
+builder.Services.AddScoped<IObservadorCompra, NotificacionCompra>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ProveedorMensajesSimulado>();
+builder.Services.AddSingleton<CircuitoNotificaciones>();
+switch (builder.Configuration["Notificaciones:Canal"] ?? "Adapter")
+{
+    case "Adapter":
+        builder.Services.AddScoped<INotificadorCompra, NotificacionAdapter>();
+        break;
+    case "Consola":
+        builder.Services.AddScoped<INotificadorCompra, NotificadorConsola>();
+        break;
+    default:
+        throw new InvalidOperationException("Notificaciones:Canal debe ser Adapter o Consola.");
+}
+builder.Services.AddScoped<CompraService>();
+builder.Services.AddScoped<ICompraService, CompraProxy>();
 
 var app = builder.Build();
 

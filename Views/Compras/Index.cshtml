@@ -43,6 +43,7 @@
         <div class="form-check purchase-test">
             <input asp-for="SimularFallo" class="form-check-input" />
             <label asp-for="SimularFallo" class="form-check-label">Simular fallo antes del COMMIT</label>
+            <div><a asp-controller="DemoCircuito" asp-action="Index">Probar Circuit Breaker</a></div>
         </div>
     }
     <button type="submit" class="btn btn-primary w-100">Confirmar compra</button>

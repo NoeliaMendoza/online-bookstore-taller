@@ -3,7 +3,7 @@ using OnlineBookstore.Services;
 
 namespace OnlineBookstore.Data;
 
-public sealed class CompraPostgres(NpgsqlDataSource dataSource, ILogger<CompraPostgres> logger) : ICompraService
+public sealed class CompraPostgres(NpgsqlDataSource dataSource, ILogger<CompraPostgres> logger) : ICompraTransaccional
 {
     public async Task<long> ComprarAsync(long clienteId, long libroId, int cantidad, bool simularFallo,
         CancellationToken cancellationToken)
