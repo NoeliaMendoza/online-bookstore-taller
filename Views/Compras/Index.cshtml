@@ -1,0 +1,64 @@
+@model CompraFormulario
+@{
+    ViewData["Title"] = "Comprar libro";
+}
+
+<div class="page-heading">
+    <h1>Comprar libro</h1>
+    <a asp-controller="Pedidos" asp-action="Index" class="btn btn-outline-secondary">Ver pedidos</a>
+</div>
+@if (TempData["MensajeCompra"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">
+        @mensaje
+        <a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@TempData["PedidoConfirmadoId"]"
+           class="alert-link ms-2">Ver pedido</a>
+    </div>
+}
+
+<div class="purchase-layout">
+<form asp-action="Index" method="post" class="form-panel">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="ClienteId" class="form-label">Cliente</label>
+        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+            <option value="">Selecciona un cliente</option>
+        </select>
+        <span asp-validation-for="ClienteId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="LibroId" class="form-label">Libro</label>
+        <select asp-for="LibroId" asp-items="ViewBag.Libros" class="form-select">
+            <option value="">Selecciona un libro</option>
+        </select>
+        <span asp-validation-for="LibroId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" min="1" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+    @if (ViewBag.PermitirFallo is true)
+    {
+        <div class="form-check purchase-test">
+            <input asp-for="SimularFallo" class="form-check-input" />
+            <label asp-for="SimularFallo" class="form-check-label">Simular fallo antes del COMMIT</label>
+        </div>
+    }
+    <button type="submit" class="btn btn-primary w-100">Confirmar compra</button>
+</form>
+<aside class="purchase-summary" id="resumen-compra" aria-labelledby="titulo-resumen">
+    <h2 id="titulo-resumen">Resumen de compra</h2>
+    <dl aria-live="polite">
+        <div><dt>Precio unitario</dt><dd data-precio>—</dd></div>
+        <div><dt>Stock al cargar la página</dt><dd data-stock>—</dd></div>
+        <div class="purchase-total"><dt>Total estimado</dt><dd data-total>—</dd></div>
+    </dl>
+    <p class="purchase-stock-warning" data-aviso-stock hidden>La cantidad supera el stock mostrado.</p>
+</aside>
+</div>
+
+@section Scripts {
+    <script type="application/json" id="datos-libros">@Html.Raw(System.Text.Json.JsonSerializer.Serialize((object)ViewBag.DatosLibros))</script>
+    <script src="~/js/compra.js" asp-append-version="true" defer></script>
+}

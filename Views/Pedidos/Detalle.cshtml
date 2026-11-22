@@ -1,0 +1,44 @@
+﻿@model PedidoDetalle
+@{
+    ViewData["Title"] = $"Pedido #{Model.Pedido.Id}";
+}
+<div class="page-heading">
+    <div>
+        <h1>Pedido #@Model.Pedido.Id</h1>
+        <p>@Model.Pedido.Cliente · @Model.Pedido.FechaUtc.ToString("dd/MM/yyyy HH:mm") UTC</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver a pedidos</a>
+</div>
+
+<p>Estado <span class="order-state">@Model.Pedido.Estado</span></p>
+@if (Model.Lineas.Count == 0)
+{
+    <p>Este pedido no tiene libros registrados.</p>
+}
+else
+{
+    <div class="catalog-panel table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">ID del libro</th><th scope="col">Libro</th>
+                    <th scope="col" class="text-end">Cantidad</th><th scope="col" class="text-end">Precio unitario</th>
+                    <th scope="col" class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var linea in Model.Lineas)
+                {
+                    <tr>
+                        <td>@linea.LibroId</td><th scope="row">@linea.Titulo</th>
+                        <td class="text-end">@linea.Cantidad</td><td class="text-end">@linea.Precio.ToString("N2")</td>
+                        <td class="text-end">@((linea.Cantidad * linea.Precio).ToString("N2"))</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th scope="row" colspan="4" class="text-end">Total</th><td class="text-end">@Model.Pedido.Total.ToString("N2")</td></tr>
+            </tfoot>
+        </table>
+    </div>
+}

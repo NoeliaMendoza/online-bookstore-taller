@@ -1,5 +1,6 @@
 using Npgsql;
 using OnlineBookstore.Data;
+using OnlineBookstore.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,10 @@ var connectionString = builder.Configuration.GetConnectionString("Bookstore")
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<ICatalogoLibros, CatalogoLibrosPostgres>();
 builder.Services.AddScoped<IEdicionLibros, CatalogoLibrosPostgres>();
+builder.Services.AddScoped<ClientesPostgres>();
+builder.Services.AddScoped<PedidosPostgres>();
+builder.Services.AddScoped<ICompraService, CompraPostgres>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -1,6 +1,8 @@
 @{
     var controlador = ViewContext.RouteData.Values["controller"] as string;
     var enLibros = controlador == "Libros";
+    var enCompras = controlador == "Compras";
+    var enPedidos = controlador == "Pedidos";
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -17,6 +19,8 @@
             <a class="site-brand" asp-controller="Libros" asp-action="Index">Online Bookstore</a>
             <nav class="site-nav" aria-label="Navegación principal">
                 <a aria-current="@(enLibros ? "true" : null)" asp-controller="Libros" asp-action="Index">Libros</a>
+                <a aria-current="@(enCompras ? "true" : null)" asp-controller="Compras" asp-action="Index">Comprar</a>
+                <a aria-current="@(enPedidos ? "true" : null)" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
             </nav>
         </div>
     </header>

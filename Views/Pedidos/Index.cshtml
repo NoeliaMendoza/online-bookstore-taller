@@ -1,0 +1,67 @@
+﻿@model PaginaPedidos
+@{
+    ViewData["Title"] = "Pedidos";
+}
+<div class="page-heading">
+    <h1>Pedidos</h1>
+    <a asp-controller="Compras" asp-action="Index" class="btn btn-primary">Nueva compra</a>
+</div>
+
+<form asp-action="Index" method="get" class="order-search">
+    <label for="pedidoId" class="visually-hidden">ID del pedido</label>
+    <input id="pedidoId" name="pedidoId" value="@Model.IdBuscado" type="number" min="1"
+           placeholder="ID del pedido" class="form-control" required />
+    <button class="btn btn-outline-secondary">Buscar</button>
+    @if (Model.IdBuscado.HasValue)
+    {
+        <a asp-action="Index" class="btn btn-link">Ver todos</a>
+    }
+</form>
+
+@if (Model.Pedidos.Count == 0)
+{
+    <p>No hay pedidos para mostrar.</p>
+}
+else
+{
+    <div class="catalog-panel table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th><th scope="col">Cliente</th><th scope="col">Fecha (UTC)</th>
+                    <th scope="col">Estado</th><th scope="col" class="text-end">Unidades</th>
+                    <th scope="col" class="text-end">Total</th><th scope="col">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in Model.Pedidos)
+                {
+                    <tr>
+                        <th scope="row">#@pedido.Id</th>
+                        <td>@pedido.Cliente</td>
+                        <td class="text-nowrap">@pedido.FechaUtc.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><span class="order-state">@pedido.Estado</span></td>
+                        <td class="text-end">@pedido.Unidades</td>
+                        <td class="text-end">@pedido.Total.ToString("N2")</td>
+                        <td><a asp-action="Detalle" asp-route-id="@pedido.Id" class="btn btn-sm btn-outline-secondary"
+                               aria-label="Ver pedido @pedido.Id">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.Pagina > 1 || Model.HaySiguiente)
+{
+    <nav aria-label="Páginas de pedidos" class="catalog-pagination">
+        @if (Model.Pagina > 1)
+        {
+            <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" class="btn btn-outline-secondary">Anterior</a>
+        }
+        <span aria-current="page">Página @Model.Pagina</span>
+        @if (Model.HaySiguiente)
+        {
+            <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" class="btn btn-outline-secondary">Siguiente</a>
+        }
+    </nav>
+}
