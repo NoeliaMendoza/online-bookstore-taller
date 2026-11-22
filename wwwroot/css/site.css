@@ -1,0 +1,205 @@
+:root {
+    --bs-body-font-family: "Segoe UI", system-ui, sans-serif;
+    --ink: #182a27;
+    --muted: #50615c;
+    --line: #dce5de;
+    --paper: #f5f7f3;
+    --accent: #245d4b;
+}
+
+body {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.site-container {
+    width: min(72rem, calc(100% - 2rem));
+    margin-inline: auto;
+}
+
+.site-header {
+    background: #193c32;
+    color: white;
+}
+
+.site-header-inner, .page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.site-header-inner { padding-block: .75rem; }
+.site-main { padding-block: 2rem 3rem; }
+
+.site-brand {
+    color: inherit;
+    font-size: 1.35rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-brand:hover, .site-brand:focus-visible { color: white; }
+.site-nav { display: flex; gap: .5rem; }
+
+.site-nav a {
+    color: #edf5ef;
+    padding: .45rem .8rem;
+    border-radius: .4rem;
+    text-decoration: none;
+}
+
+.site-nav a[aria-current], .site-nav a:hover { background: #326052; }
+
+h1 {
+    font-weight: 650;
+    letter-spacing: -.025em;
+    font-size: clamp(2rem, 4vw, 2.65rem);
+    margin-bottom: 1rem;
+}
+
+.page-heading { margin-bottom: 1.25rem; }
+.page-heading h1 { margin-bottom: .25rem; }
+.page-heading p { color: var(--muted); margin-bottom: 0; }
+
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: #194437;
+    --bs-btn-hover-border-color: #194437;
+    --bs-btn-active-bg: #183c32;
+    --bs-btn-active-border-color: #183c32;
+}
+
+.catalog-panel, .form-panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+}
+
+.catalog-panel { overflow: hidden; }
+.catalog-panel .table { margin-bottom: 0; }
+.catalog-panel th { background: #eaf1eb; color: var(--ink); }
+.catalog-panel th, .catalog-panel td { padding: .65rem .85rem; }
+.book-title { font-weight: 600; }
+.book-actions { white-space: nowrap; }
+
+.catalog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .85rem;
+    border-top: 1px solid var(--line);
+}
+
+.catalog-pagination span { padding-inline: .35rem; }
+.form-panel { max-width: 38rem; padding: clamp(1rem, 4vw, 1.75rem); }
+.validation-summary-valid { display: none; }
+
+.purchase-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.purchase-layout .form-panel {
+    max-width: none;
+}
+
+.purchase-test {
+    padding-block: .65rem;
+    margin-bottom: .8rem;
+    border-top: 1px solid var(--line);
+}
+
+.purchase-summary {
+    background: #eaf1eb;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    padding: 1.4rem;
+}
+
+.purchase-summary h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+
+.purchase-summary dl, .purchase-summary dd {
+    margin: 0;
+}
+
+.purchase-summary dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-block: .4rem;
+}
+
+.purchase-summary dt {
+    font-weight: 500;
+}
+
+.purchase-summary .purchase-total {
+    margin-top: .6rem;
+    padding-top: .85rem;
+    border-top: 1px solid #bbcfc3;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.purchase-stock-warning {
+    color: #86401d;
+    margin: .75rem 0 0;
+}
+
+.order-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.order-search input {
+    width: min(100%, 14rem);
+}
+
+.order-state {
+    background: #eaf1eb;
+    color: var(--ink);
+    padding: .2rem .55rem;
+    border-radius: .4rem;
+}
+
+.catalog-panel.table-responsive {
+    overflow-x: auto;
+}
+
+@media (max-width: 700px) {
+    .purchase-layout { grid-template-columns: 1fr; }
+    .site-nav { flex-wrap: wrap; }
+}
+
+.registration-panel {
+    max-width: 38rem;
+    margin-inline: auto;
+}
+
+.registration-panel h1 {
+    text-align: center;
+}
+
+.catalog-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.catalog-search input {
+    width: min(100%, 25rem);
+}

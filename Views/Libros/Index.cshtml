@@ -1,0 +1,88 @@
+@model PaginaLibros
+@{
+    ViewData["Title"] = "Libros";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Libros</h1>
+        <p>@Model.TotalLibros @(Model.Busqueda is null ? "libros en el catálogo" : "resultados")</p>
+    </div>
+    <a asp-action="Crear" class="btn btn-primary">Registrar libro</a>
+</div>
+
+<form asp-action="Index" method="get" class="catalog-search">
+    <label for="q" class="visually-hidden">Buscar por ID, título o autor</label>
+    <input type="search" id="q" name="q" value="@Model.Busqueda" class="form-control"
+           placeholder="Buscar por ID, título o autor" />
+    <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    @if (Model.Busqueda is not null)
+    {
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    }
+</form>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <p class="alert alert-success" role="status">@mensaje</p>
+}
+
+@if (Model.TotalLibros == 0)
+{
+    <p>@(Model.Busqueda is null ? "El catálogo no tiene libros registrados." : "No se encontraron libros para esta búsqueda.")</p>
+}
+else
+{
+    <section class="catalog-panel" aria-label="Catálogo de libros">
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Autor</th>
+                    <th scope="col" class="text-end">Precio</th>
+                    <th scope="col" class="text-end">Stock</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var libro in Model.Libros)
+                {
+                    <tr>
+                        <td>@libro.Id</td>
+                        <td class="book-title">@libro.Titulo</td>
+                        <td>@libro.Autor</td>
+                        <td class="text-end">@libro.Precio.ToString("N2")</td>
+                        <td class="text-end">@libro.Stock</td>
+                        <td class="book-actions">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@libro.Id">Editar</a>
+                            <form asp-action="Desactivar" asp-route-id="@libro.Id" asp-route-q="@Model.Busqueda" asp-route-pagina="@Model.Numero"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Desactivar este libro?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Desactivar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalPaginas > 1)
+    {
+        <nav aria-label="Páginas del catálogo" class="catalog-pagination">
+            @if (Model.Numero > 1)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-pagina="1">Primera</a>
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-pagina="@(Model.Numero - 1)">Anterior</a>
+            }
+            <span aria-current="page">Página @Model.Numero de @Model.TotalPaginas</span>
+            @if (Model.Numero < Model.TotalPaginas)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-pagina="@(Model.Numero + 1)">Siguiente</a>
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-q="@Model.Busqueda" asp-route-pagina="@Model.TotalPaginas">Última</a>
+            }
+        </nav>
+    }
+    </section>
+}

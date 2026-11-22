@@ -1,0 +1,28 @@
+@{
+    var controlador = ViewContext.RouteData.Values["controller"] as string;
+    var enLibros = controlador == "Libros";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Online Bookstore</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-container site-header-inner">
+            <a class="site-brand" asp-controller="Libros" asp-action="Index">Online Bookstore</a>
+            <nav class="site-nav" aria-label="Navegación principal">
+                <a aria-current="@(enLibros ? "true" : null)" asp-controller="Libros" asp-action="Index">Libros</a>
+            </nav>
+        </div>
+    </header>
+    <main class="site-container site-main">
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

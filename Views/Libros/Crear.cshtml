@@ -1,0 +1,18 @@
+@model LibroNuevoFormulario
+@{
+    ViewData["Title"] = "Registrar libro";
+}
+
+<section class="registration-panel">
+    <h1>Registrar libro</h1>
+    <form asp-action="Crear" method="post" class="form-panel">
+        <partial name="_CamposLibro" model="Model" />
+        <div class="mb-3">
+            <label asp-for="Stock" class="form-label"></label>
+            <input asp-for="Stock" min="0" class="form-control" />
+            <span asp-validation-for="Stock" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-link">Cancelar</a>
+    </form>
+</section>

@@ -1,0 +1,11 @@
+@model LibroFormulario
+@{
+    ViewData["Title"] = "Editar libro";
+}
+
+<h1>Editar libro</h1>
+<form asp-action="Editar" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="form-panel">
+    <partial name="_CamposLibro" model="Model" />
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
