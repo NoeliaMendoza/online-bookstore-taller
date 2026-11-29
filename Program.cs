@@ -8,7 +8,16 @@ using OnlineBookstore.Data;
 using OnlineBookstore.Services;
 
 var ejecutarSimulador = args.Length > 0 && args[0] == "--simulador-proveedor";
-var builder = WebApplication.CreateBuilder(ejecutarSimulador ? args[1..] : args);
+var asignarAdministrador = args.Length > 0 && args[0] == "--asignar-administrador";
+if (asignarAdministrador && (args.Length != 2 || string.IsNullOrWhiteSpace(args[1])))
+{
+    Console.Error.WriteLine("Indica el correo de una cuenta registrada después de --asignar-administrador.");
+    Environment.ExitCode = 1;
+    return;
+}
+
+var builder = WebApplication.CreateBuilder(ejecutarSimulador ? args[1..] :
+    asignarAdministrador ? Array.Empty<string>() : args);
 
 if (ejecutarSimulador)
 {
@@ -93,6 +102,12 @@ builder.Services.AddScoped<CompraService>();
 builder.Services.AddScoped<ICompraService, CompraProxy>();
 
 var app = builder.Build();
+if (asignarAdministrador)
+{
+    Environment.ExitCode = await AdministracionCuentas.AsignarRolAsync(app.Services, args[1]);
+    await app.DisposeAsync();
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
