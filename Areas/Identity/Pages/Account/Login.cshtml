@@ -1,0 +1,30 @@
+@page
+@model OnlineBookstore.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+<section class="cuenta-panel form-panel" aria-labelledby="titulo-cuenta">
+    <h1 id="titulo-cuenta">Iniciar sesión</h1>
+    <form method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="cuenta-error" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Correo" class="form-label"></label>
+            <input asp-for="Input.Correo" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Input.Correo" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.Contrasena" class="form-label"></label>
+            <input asp-for="Input.Contrasena" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Input.Contrasena" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-4">
+            <input asp-for="Input.Recordarme" class="form-check-input" />
+            <label asp-for="Input.Recordarme" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+    </form>
+    <p class="cuenta-enlace">¿Aún no tienes cuenta? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Regístrate</a></p>
+</section>

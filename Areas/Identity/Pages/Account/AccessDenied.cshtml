@@ -1,0 +1,11 @@
+@page
+@{
+    Response.StatusCode = 403;
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<section class="cuenta-panel form-panel" aria-labelledby="titulo-cuenta">
+    <h1 id="titulo-cuenta">Acceso denegado</h1>
+    <p>Tu cuenta no tiene permiso para acceder a esta página.</p>
+    <a asp-area="" asp-controller="Libros" asp-action="Index" class="btn btn-outline-secondary">Volver al catálogo</a>
+</section>

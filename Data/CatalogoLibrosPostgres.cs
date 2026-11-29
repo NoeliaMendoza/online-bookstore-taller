@@ -17,6 +17,18 @@ public sealed class CatalogoLibrosPostgres(NpgsqlDataSource dataSource) : ICatal
         return await LeerLibrosAsync(command, cancellationToken);
     }
 
+    public async Task<LibroCatalogo?> BuscarActivoAsync(long id, CancellationToken cancellationToken)
+    {
+        await using var command = dataSource.CreateCommand("""
+            SELECT libro_id, titulo, autor, precio, stock
+            FROM public.libros
+            WHERE libro_id = $1 AND activo
+            """);
+        command.Parameters.Add(new NpgsqlParameter { Value = id });
+        var libros = await LeerLibrosAsync(command, cancellationToken);
+        return libros.SingleOrDefault();
+    }
+
     public async Task<PaginaLibros> ListarPaginaAsync(long pagina, string? busqueda, CancellationToken cancellationToken)
     {
         const int librosPorPagina = 10;
@@ -37,6 +49,7 @@ public sealed class CatalogoLibrosPostgres(NpgsqlDataSource dataSource) : ICatal
             });
         }
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        // El conteo y la página consultan la misma versión del catálogo.
         await using var transaction = await connection.BeginTransactionAsync(
             System.Data.IsolationLevel.RepeatableRead, cancellationToken);
         await using var conteo = new NpgsqlCommand(
@@ -105,12 +118,18 @@ public sealed class CatalogoLibrosPostgres(NpgsqlDataSource dataSource) : ICatal
     public async Task<long> CrearAsync(LibroNuevoFormulario libro, CancellationToken cancellationToken)
     {
         await using var command = dataSource.CreateCommand("""
-            INSERT INTO public.libros (titulo, autor, precio, stock)
-            VALUES ($1, $2, $3, $4)
+            INSERT INTO public.libros (titulo, autor, precio, stock, isbn)
+            VALUES ($1, $2, $3, $4, $5)
             RETURNING libro_id
             """);
         AgregarDatosEditoriales(command, libro);
         command.Parameters.Add(new NpgsqlParameter { Value = libro.Stock.GetValueOrDefault() });
+        // PostgreSQL comprueba la unicidad incluso entre inserciones concurrentes.
+        command.Parameters.Add(new NpgsqlParameter
+        {
+            NpgsqlDbType = NpgsqlDbType.Varchar,
+            Value = string.IsNullOrEmpty(libro.Isbn) ? DBNull.Value : libro.Isbn.ToUpperInvariant()
+        });
         return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
@@ -126,6 +145,7 @@ public sealed class CatalogoLibrosPostgres(NpgsqlDataSource dataSource) : ICatal
         return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
     }
 
+    // La baja lógica retira el libro del catálogo y conserva las referencias de pedidos.
     public async Task<bool> DesactivarAsync(long id, CancellationToken cancellationToken)
     {
         await using var command = dataSource.CreateCommand("""

@@ -1,3 +1,4 @@
+@using OnlineBookstore.Infraestructura
 @{
     var controlador = ViewContext.RouteData.Values["controller"] as string;
     var enLibros = controlador == "Libros";
@@ -16,11 +17,17 @@
 <body>
     <header class="site-header">
         <div class="site-container site-header-inner">
-            <a class="site-brand" asp-controller="Libros" asp-action="Index">Online Bookstore</a>
+            <a class="site-brand" asp-area="" asp-controller="Libros" asp-action="Index">Online Bookstore</a>
             <nav class="site-nav" aria-label="Navegación principal">
-                <a aria-current="@(enLibros ? "true" : null)" asp-controller="Libros" asp-action="Index">Libros</a>
-                <a aria-current="@(enCompras ? "true" : null)" asp-controller="Compras" asp-action="Index">Comprar</a>
-                <a aria-current="@(enPedidos ? "true" : null)" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+                <a aria-current="@(enLibros ? "true" : null)" asp-area="" asp-controller="Libros" asp-action="Index">Libros</a>
+                <a aria-current="@(enCompras ? "true" : null)" asp-area="" asp-controller="Compras" asp-action="Index">Comprar</a>
+                <a aria-current="@(enPedidos ? "true" : null)" asp-area="" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+                @if (User.IsInRole(AdministracionCuentas.Rol))
+                {
+                    <a aria-current="@(controlador == "Administracion" ? "true" : null)" asp-area=""
+                       asp-controller="Administracion" asp-action="Index">Administración</a>
+                }
+                <partial name="_LoginPartial" />
             </nav>
         </div>
     </header>

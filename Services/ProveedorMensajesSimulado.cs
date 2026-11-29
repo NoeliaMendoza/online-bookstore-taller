@@ -1,6 +1,6 @@
 ﻿namespace OnlineBookstore.Services;
 
-public sealed class ProveedorMensajesSimulado(ILogger<ProveedorMensajesSimulado> logger)
+public sealed class ProveedorMensajesSimulado(ILogger<ProveedorMensajesSimulado> logger) : IProveedorMensajes
 {
     private volatile bool fallando;
 
@@ -10,8 +10,9 @@ public sealed class ProveedorMensajesSimulado(ILogger<ProveedorMensajesSimulado>
         set => fallando = value;
     }
 
-    public Task SendMessageAsync(string recipient, string subject, string body)
+    public Task SendMessageAsync(string recipient, string subject, string body, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (fallando)
         {
             logger.LogWarning("Proveedor simulado: fallo al enviar a {Destinatario}", recipient);
@@ -24,5 +25,3 @@ public sealed class ProveedorMensajesSimulado(ILogger<ProveedorMensajesSimulado>
         return Task.CompletedTask;
     }
 }
-
-public sealed class ProveedorNoDisponibleException() : Exception("El proveedor simulado falló.");

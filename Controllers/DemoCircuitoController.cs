@@ -6,8 +6,12 @@ namespace OnlineBookstore.Controllers;
 public sealed class DemoCircuitoController(
     IWebHostEnvironment ambiente,
     ProveedorMensajesSimulado proveedor,
+    NotificacionAdapter adaptador,
+    IConfiguration configuracion,
     CircuitoNotificaciones circuito) : Controller
 {
+    private bool ProveedorHttp => !string.IsNullOrWhiteSpace(configuracion["Proveedor:Url"]);
+
     [HttpGet]
     public IActionResult Index()
     {
@@ -18,6 +22,7 @@ public sealed class DemoCircuitoController(
 
         ViewBag.Estado = circuito.Estado;
         ViewBag.Fallando = proveedor.Fallando;
+        ViewBag.ProveedorHttp = ProveedorHttp;
         return View();
     }
 
@@ -25,7 +30,7 @@ public sealed class DemoCircuitoController(
     [ValidateAntiForgeryToken]
     public IActionResult Configurar(bool fallando)
     {
-        if (!ambiente.IsDevelopment())
+        if (!ambiente.IsDevelopment() || ProveedorHttp)
         {
             return NotFound();
         }
@@ -36,7 +41,7 @@ public sealed class DemoCircuitoController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Probar()
+    public async Task<IActionResult> Probar(CancellationToken cancellationToken)
     {
         if (!ambiente.IsDevelopment())
         {
@@ -45,11 +50,10 @@ public sealed class DemoCircuitoController(
 
         try
         {
-            await circuito.EjecutarAsync(() => proveedor.SendMessageAsync(
-                "cliente-demo", "Prueba del circuito", "Mensaje de demostración."));
+            await adaptador.EnviarPruebaAsync(cancellationToken);
             TempData["ResultadoCircuito"] = "El proveedor recibió el mensaje de prueba.";
         }
-        catch (Exception ex) when (ex is CircuitoAbiertoException or ProveedorNoDisponibleException)
+        catch (Exception ex) when (ex is CircuitoAbiertoException or FalloProveedorException)
         {
             TempData["ResultadoCircuito"] = ex.Message;
         }
