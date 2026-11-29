@@ -1,0 +1,32 @@
+@page
+@model OnlineBookstore.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+<section class="cuenta-panel form-panel" aria-labelledby="titulo-cuenta">
+    <h1 id="titulo-cuenta">Crear cuenta</h1>
+    <form method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="cuenta-error" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Input.Correo" class="form-label"></label>
+            <input asp-for="Input.Correo" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Input.Correo" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Input.Contrasena" class="form-label"></label>
+            <input asp-for="Input.Contrasena" class="form-control" autocomplete="new-password" aria-describedby="requisitos-contrasena" />
+            <p id="requisitos-contrasena" class="form-text">Usa al menos 6 caracteres, con mayúscula, minúscula, número y símbolo.</p>
+            <span asp-validation-for="Input.Contrasena" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Input.ConfirmarContrasena" class="form-label"></label>
+            <input asp-for="Input.ConfirmarContrasena" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Input.ConfirmarContrasena" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Registrarme</button>
+    </form>
+    <p class="cuenta-enlace">¿Ya tienes cuenta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Inicia sesión</a></p>
+</section>

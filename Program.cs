@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using OnlineBookstore.Infraestructura;
 using OnlineBookstore.Data;
@@ -36,6 +38,12 @@ if (builder.Environment.IsDevelopment())
 
 var connectionString = builder.Configuration.GetConnectionString("Bookstore")
     ?? throw new InvalidOperationException("Falta configurar ConnectionStrings:Bookstore.");
+
+builder.Services.AddRazorPages();
+builder.Services.AddDbContext<IdentidadDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<IdentidadDbContext>();
 
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddScoped<ICatalogoLibros, CatalogoLibrosPostgres>();
@@ -99,14 +107,12 @@ app.UseStatusCodePages(contexto => ManejoErroresHttp.ResponderEstadoApiAsync(con
 app.UseHttpsRedirection();
 app.UseRouting();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseAuthentication();
-}
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllers();
+app.MapRazorPages();
 
 if (app.Environment.IsDevelopment())
 {
