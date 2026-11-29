@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Npgsql;
 using OnlineBookstore.Data;
 using OnlineBookstore.Models;
 using OnlineBookstore.Services;
@@ -9,7 +8,7 @@ namespace OnlineBookstore.Controllers;
 
 public sealed class ComprasController(
     ClientesPostgres clientes, ICatalogoLibros catalogo, ICompraService compras,
-    IWebHostEnvironment ambiente, ILogger<ComprasController> logger) : Controller
+    IWebHostEnvironment ambiente) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -38,12 +37,7 @@ public sealed class ComprasController(
         {
             ModelState.AddModelError(string.Empty, ex.Message);
         }
-        catch (NpgsqlException ex)
-        {
-            logger.LogError(ex, "Error de PostgreSQL al registrar la compra");
-            return StatusCode(StatusCodes.Status503ServiceUnavailable,
-                "No se pudo verificar el resultado de la compra. Consulta los pedidos antes de reintentar.");
-        }
+
 
         return await MostrarFormularioAsync(formulario, cancellationToken);
     }
