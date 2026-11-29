@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using OnlineBookstore.Infraestructura;
@@ -22,6 +23,16 @@ builder.Services.AddControllersWithViews().ConfigureApiBehaviorOptions(opciones 
     opciones.SuppressMapClientErrors = true;
     opciones.InvalidModelStateResponseFactory = _ => new BadRequestResult();
 });
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddAuthentication()
+        .AddScheme<AuthenticationSchemeOptions, AutenticacionLaboratorio>(AutenticacionLaboratorio.Esquema, _ => { });
+    builder.Services.AddAuthorizationBuilder().AddPolicy(AutenticacionLaboratorio.Politica, politica => politica
+        .AddAuthenticationSchemes(AutenticacionLaboratorio.Esquema)
+        .RequireAuthenticatedUser()
+        .RequireRole(AutenticacionLaboratorio.RolAdministrador));
+}
 
 var connectionString = builder.Configuration.GetConnectionString("Bookstore")
     ?? throw new InvalidOperationException("Falta configurar ConnectionStrings:Bookstore.");
@@ -88,10 +99,29 @@ app.UseStatusCodePages(contexto => ManejoErroresHttp.ResponderEstadoApiAsync(con
 app.UseHttpsRedirection();
 app.UseRouting();
 
+if (app.Environment.IsDevelopment())
+{
+    app.UseAuthentication();
+}
 app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+{
+    // Expone un fallo controlado para comprobar la respuesta 500 y el diagnóstico interno.
+    app.MapGet("/api/laboratorio/error-inesperado",
+        static IResult () => throw new InvalidOperationException("Fallo inesperado de prueba en el laboratorio."));
+
+    app.MapGet("/api/administracion/pedidos", async (
+        PedidosPostgres pedidos, HttpContext contexto, CancellationToken cancellationToken) =>
+    {
+        var pagina = await pedidos.ListarAsync(1, null, cancellationToken);
+        contexto.Response.Headers.CacheControl = "no-store";
+        return Results.Ok(pagina.Pedidos.Select(pedido => new { pedido.Id, pedido.Estado, pedido.Unidades, pedido.Total }));
+    }).RequireAuthorization(AutenticacionLaboratorio.Politica);
+}
 
 if (app.Environment.IsDevelopment() && proveedorHttp)
 {

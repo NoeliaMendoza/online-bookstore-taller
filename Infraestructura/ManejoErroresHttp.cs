@@ -45,6 +45,8 @@ public sealed class ManejoErroresHttp(RequestDelegate next, ILogger<ManejoErrore
         var error = estado switch
         {
             400 => new Error(400, "VALIDATION_ERROR", "Revisa los campos de la solicitud."),
+            401 => new Error(401, "AUTHENTICATION_REQUIRED", "Presenta una credencial válida."),
+            403 => new Error(403, "ACCESS_DENIED", "Tu credencial no tiene permiso para este recurso."),
             404 => new Error(404, "RESOURCE_NOT_FOUND", "El recurso solicitado no existe."),
             405 => new Error(405, "METHOD_NOT_ALLOWED", "El método HTTP no está permitido para este recurso."),
             415 => new Error(415, "UNSUPPORTED_MEDIA_TYPE", "Envía la solicitud con Content-Type application/json."),
