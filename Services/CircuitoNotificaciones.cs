@@ -18,6 +18,7 @@ public sealed class CircuitoNotificaciones(TimeProvider reloj, ILogger<CircuitoN
     public async Task EjecutarAsync(Func<Task> enviar)
     {
         long intento;
+        // Se reserva bajo el mismo bloqueo la única llamada de prueba en HALF-OPEN.
         lock (bloqueo)
         {
             if (estado == "HALF-OPEN" || (estado == "OPEN" && reloj.GetUtcNow() < reintentarDesde))
@@ -36,15 +37,30 @@ public sealed class CircuitoNotificaciones(TimeProvider reloj, ILogger<CircuitoN
 
         try
         {
+            // Se llama al proveedor fuera del bloqueo para permitir otras solicitudes.
             await enviar();
         }
-        catch (ProveedorNoDisponibleException)
+        catch (FalloProveedorException)
         {
             lock (bloqueo)
             {
+                // Una respuesta iniciada antes de un cambio de estado no altera el actual.
                 if (intento == generacion && (estado == "HALF-OPEN" || ++fallos >= Umbral))
                 {
                     reintentarDesde = reloj.GetUtcNow() + Espera;
+                    CambiarEstado("OPEN");
+                }
+            }
+
+            throw;
+        }
+        catch
+        {
+            // Una prueba cancelada o interrumpida libera el turno sin contar un fallo del proveedor.
+            lock (bloqueo)
+            {
+                if (intento == generacion && estado == "HALF-OPEN")
+                {
                     CambiarEstado("OPEN");
                 }
             }
@@ -56,6 +72,7 @@ public sealed class CircuitoNotificaciones(TimeProvider reloj, ILogger<CircuitoN
         {
             if (intento == generacion)
             {
+                // Un envío exitoso interrumpe la racha de fallos consecutivos.
                 fallos = 0;
                 if (estado == "HALF-OPEN")
                 {

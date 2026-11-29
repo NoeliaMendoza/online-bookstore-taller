@@ -4,7 +4,17 @@ using OnlineBookstore.Infraestructura;
 using OnlineBookstore.Data;
 using OnlineBookstore.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+var ejecutarSimulador = args.Length > 0 && args[0] == "--simulador-proveedor";
+var builder = WebApplication.CreateBuilder(ejecutarSimulador ? args[1..] : args);
+
+if (ejecutarSimulador)
+{
+    builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://127.0.0.1:5071");
+    var simulador = builder.Build();
+    SimuladorProveedorHttp.AgregarRutas(simulador);
+    simulador.Run();
+    return;
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews().ConfigureApiBehaviorOptions(opciones =>
@@ -27,13 +37,31 @@ builder.Services.AddScoped<IObservadorCompra, AuditoriaCompra>();
 builder.Services.AddScoped<IObservadorCompra, NotificacionCompra>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ProveedorMensajesSimulado>();
+var urlProveedor = builder.Configuration["Proveedor:Url"];
+var proveedorHttp = !string.IsNullOrWhiteSpace(urlProveedor);
+if (proveedorHttp)
+{
+    var destino = new Uri(urlProveedor!.TrimEnd('/') + "/", UriKind.Absolute);
+    builder.Services.AddHttpClient<IProveedorMensajes, ProveedorMensajesHttp>(cliente =>
+    {
+        cliente.BaseAddress = destino;
+        cliente.Timeout = TimeSpan.FromSeconds(2);
+    }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+}
+else
+{
+    builder.Services.AddSingleton<IProveedorMensajes>(servicios =>
+        servicios.GetRequiredService<ProveedorMensajesSimulado>());
+}
+
+builder.Services.AddScoped<NotificacionAdapter>();
 // El estado del circuito se comparte entre solicitudes de esta instancia de la aplicación.
 builder.Services.AddSingleton<CircuitoNotificaciones>();
 // Ambos canales implementan el mismo contrato que utiliza el observador.
 switch (builder.Configuration["Notificaciones:Canal"] ?? "Adapter")
 {
     case "Adapter":
-        builder.Services.AddScoped<INotificadorCompra, NotificacionAdapter>();
+        builder.Services.AddScoped<INotificadorCompra>(servicios => servicios.GetRequiredService<NotificacionAdapter>());
         break;
     case "Consola":
         builder.Services.AddScoped<INotificadorCompra, NotificadorConsola>();
@@ -64,6 +92,15 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapControllers();
+
+if (app.Environment.IsDevelopment() && proveedorHttp)
+{
+    app.MapPost("/api/notificaciones/prueba", async (NotificacionAdapter adapter, CancellationToken cancellationToken) =>
+    {
+        await adapter.EnviarPruebaAsync(cancellationToken);
+        return Results.Ok(new { aceptado = true });
+    });
+}
 
 app.MapControllerRoute(
     name: "default",

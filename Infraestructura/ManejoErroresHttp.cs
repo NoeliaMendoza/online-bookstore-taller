@@ -72,6 +72,14 @@ public sealed class ManejoErroresHttp(RequestDelegate next, ILogger<ManejoErrore
             new(409, "PERSISTENCE_CONFLICT", "La operación entra en conflicto con los datos almacenados."),
         PostgresException { SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected } =>
             new(409, "CONCURRENT_WRITE_CONFLICT", "Otra operación modificó los datos al mismo tiempo."),
+        ProveedorRespuestaInvalidaException =>
+            new(502, "INVALID_PROVIDER_RESPONSE", "El proveedor de notificaciones devolvió una respuesta inválida."),
+        ProveedorTiempoAgotadoException =>
+            new(504, "PROVIDER_TIMEOUT", "El proveedor de notificaciones no respondió a tiempo."),
+        ProveedorNoDisponibleException =>
+            new(503, "PROVIDER_UNAVAILABLE", "El proveedor de notificaciones está temporalmente indisponible."),
+        CircuitoAbiertoException =>
+            new(503, "CIRCUIT_OPEN", "Las llamadas al proveedor están suspendidas temporalmente."),
         ReversionCompraNoConfirmadaException =>
             new(503, "TRANSACTION_ROLLBACK_UNVERIFIED", "No se pudo verificar el resultado de la compra."),
         PostgresException { SqlState: PostgresErrorCodes.AdminShutdown or PostgresErrorCodes.CrashShutdown
