@@ -25,4 +25,8 @@ public sealed class LibroNuevoFormulario : LibroFormulario
     [Range(0, int.MaxValue, ErrorMessage = "El stock inicial debe ser mayor o igual a cero.")]
     [Display(Name = "Stock inicial")]
     public int? Stock { get; set; }
+
+    [RegularExpression(@"\A(?:[0-9]{9}[0-9Xx]|[0-9]{13})\z",
+        ErrorMessage = "Ingresa un ISBN-10 o ISBN-13 sin espacios ni guiones.")]
+    public string? Isbn { get; set; }
 }
